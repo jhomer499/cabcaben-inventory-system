@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Cabcaben Elementary School</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a> | 
+                <a href="login.html" class="active">Login</a>
+            </nav>
+        </div>
+    </header>
+    <main class="login-wrapper">
+        <div class="login-card">
+            <img src="logo.png" alt="Cabcaben ES Logo" class="form-logo">
+            <form id="loginForm">
+                <div class="input-group"><input type="text" id="username" placeholder="Username" required></div>
+                <div class="input-group"><input type="password" id="password" placeholder="Password" required></div>
+                <button type="submit" class="btn btn-login">Login</button>
+                <a href="register.html" class="btn btn-register">Register</a>
+            </form>
+        </div>
+    </main>
+    <footer class="school-footer"><p>&copy; 2026 Cabcaben Elementary School</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const loginForm = document.getElementById('loginForm');
+            
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault(); // Pigilan ang default reload
+                
+                const userInput = document.getElementById('username').value.trim();
+                const passInput = document.getElementById('password').value.trim();
+                
+              
+                const savedUser = localStorage.getItem('admin_username') || 'admin';
+                const savedPass = localStorage.getItem('admin_password') || 'admin123';
+                
+                if (userInput === savedUser && passInput === savedPass) {
+               
+                    sessionStorage.setItem('isAdminLoggedIn', 'true');
+                    
+                    
+                    window.location.href = 'inventory.html';
+                } else {
+                    alert("Maling Username o Password! Subukan muli.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

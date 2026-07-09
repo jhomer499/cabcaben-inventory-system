@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Cabcaben ES</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a> | 
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+    <main class="login-wrapper">
+        <div class="login-card" style="max-width: 400px;">
+            <img src="logo.png" alt="Cabcaben ES Logo" class="form-logo" style="max-width: 80px; margin-bottom: 10px;">
+            <h2 style="color: #004d26; text-align: center; margin-bottom: 5px; font-size: 1.5rem;">Student Registration</h2>
+            <p style="text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px;">Gumawa ng account para sa Science Lab Kiosk Terminal.</p>
+            
+            <form id="studentRegisterForm">
+                <div class="input-group">
+                    <input type="text" id="regId" placeholder="Student ID (e.g., 2026-0003)" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="regName" placeholder="Full Name (E.g. Juan Dela Cruz)" required>
+                </div>
+                <div class="input-group">
+                    <select id="regGrade" required style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; background: white; outline: none; font-size: 14px;">
+                        <option value="" disabled selected>Select Grade Level</option>
+                        <option value="Grade 4">Grade 4</option>
+                        <option value="Grade 5">Grade 5</option>
+                        <option value="Grade 6">Grade 6</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="regSection" placeholder="Section (E.g. Rizal)" required>
+                </div>
+                <button type="submit" class="btn btn-login" style="background: #004d26;">Submit Registration</button>
+                <a href="login.html" class="btn btn-register" style="background: #555; text-align: center; display: block; text-decoration: none; color: white; margin-top: 10px; line-height: 40px; height: 40px; padding: 0;">Cancel / Back to Login</a>
+            </form>
+        </div>
+    </main>
+    <footer class="school-footer"><p>&copy; 2026 Cabcaben Elementary School</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const defaultStudents = [
+                { id: "2026-0001", name: "Juan Dela Cruz", grade: "Grade 6", section: "Rizal", borrowed: "None" },
+                { id: "2026-0002", name: "Ana Santos", grade: "Grade 5", section: "Bonifacio", borrowed: "Microscope (EQ-001)" }
+            ];
+
+            document.getElementById('studentRegisterForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+               
+                let students = localStorage.getItem('cabcaben_students');
+                if (!students) {
+                    students = defaultStudents;
+                } else {
+                    students = JSON.parse(students);
+                }
+
+                const newId = document.getElementById('regId').value.trim();
+
+                if (students.some(s => s.id.toLowerCase() === newId.toLowerCase())) {
+                    return alert("Error: Ang Student ID na ito ay rehistrado na sa system.");
+                }
+
+               
+                const newStudent = {
+                    id: newId,
+                    name: document.getElementById('regName').value.trim(),
+                    grade: document.getElementById('regGrade').value,
+                    section: document.getElementById('regSection').value.trim(),
+                    borrowed: "None"
+                };
+
+               
+                students.push(newStudent);
+                localStorage.setItem('cabcaben_students', JSON.stringify(students));
+                
+                alert("Salamat! Matagumpay na nairerehistro ang iyong account. Maaari mo nang gamitin ang Kiosk Terminal.");
+                window.location.href = 'index.html'; // Direktang ibalik sa scanner screen ng kiosk
+            });
+        });
+    </script>
+</body>
+</html>

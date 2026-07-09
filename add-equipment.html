@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Laboratory Equipment - Cabcaben ES</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a> | 
+                <a href="inventory.html" class="active">Equipment Inventory</a> | 
+                <a href="logs.html">Logs</a> | 
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="login-wrapper">
+        <div class="login-card form-expanded-card">
+            <h2 class="form-title">ADD NEW LABORATORY EQUIPMENT</h2>
+            
+            <form id="addEquipmentForm">
+                <div class="upload-zone" onclick="alert('Simulated directory attachment lookup trigger active.')">
+                    <div class="upload-icon">📷</div>
+                    <p>Click or drag to attach Equipment Asset Photo / 3D Render asset file layout</p>
+                </div>
+
+                <div class="input-group">
+                    <label style="font-size: 0.8rem; color: #666; font-weight: bold; display: block; margin-bottom: 2px;">Generated Equipment ID</label>
+                    <input type="text" id="eqId" placeholder="Generating ID..." readonly style="background-color: #f4f4f4; color: #555; cursor: not-allowed; border-bottom: 2px solid #004d26;">
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="eqName" placeholder="Equipment Name" required>
+                </div>
+
+                <div class="select-group">
+                    <select id="eqCategory" required>
+                        <option value="" disabled selected hidden>Select Category</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Chemistry">Chemistry</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <input type="number" id="eqQuantity" placeholder="Quantity" min="1" required>
+                </div>
+
+                <button type="submit" class="btn btn-login">Save Equipment</button>
+                <a href="inventory.html" class="btn btn-action-secondary block-btn">Cancel</a>
+            </form>
+        </div>
+    </main>
+
+    <footer class="school-footer">
+        <p>&copy; 2026 Cabcaben Elementary School</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

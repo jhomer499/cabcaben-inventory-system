@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - Cabcaben ES</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+           <nav class="nav-links">
+    <a href="index.html">Home</a> | 
+    <a href="inventory.html">Equipment Inventory</a> | 
+    <a href="students.html">Student Accounts</a> | 
+    <a href="teachers.html">Teacher Accounts</a> | <a href="logs.html">Logs</a> | 
+    <a href="settings.html">Settings</a> | 
+    <a href="index.html" onclick="sessionStorage.removeItem('isAdminLoggedIn')">Logout</a>
+</nav>
+        </div>
+    </header>
+    <main class="login-wrapper">
+        <div class="login-card" style="max-width: 450px;">
+            <h2 style="color: #004d26; text-align: center; margin-bottom: 5px; font-size: 1.5rem;">Admin Account Settings</h2>
+            <p style="text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px;">.</p>
+            
+            <form id="settingsForm">
+                <div class="input-group">
+                    <label style="font-size: 0.85rem; color: #555; font-weight: bold; display: block; margin-bottom: 5px;">New Admin Username</label>
+                    <input type="text" id="newUsername" placeholder="Bagong Username" required>
+                </div>
+                <div class="input-group">
+                    <label style="font-size: 0.85rem; color: #555; font-weight: bold; display: block; margin-bottom: 5px;">New Admin Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter New Password" required>
+                </div>
+                <div class="input-group">
+                    <label style="font-size: 0.85rem; color: #555; font-weight: bold; display: block; margin-bottom: 5px;">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Re-Enter Password" required>
+                </div>
+                <button type="submit" class="btn btn-login" style="background: #004d26;">Save Changes</button>
+            </form>
+        </div>
+    </main>
+    <footer class="school-footer"><p>&copy; 2026 Cabcaben Elementary School</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            const isAdmin = sessionStorage.getItem('isAdminLoggedIn');
+            if (isAdmin !== 'true') {
+                alert("Access Denied: Restricted to Authorized Administrators only.");
+                window.location.href = 'index.html';
+                return;
+            }
+
+           
+            const currentAdminUser = localStorage.getItem('admin_username') || 'admin';
+            document.getElementById('newUsername').value = currentAdminUser;
+
+            document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const user = document.getElementById('newUsername').value.trim();
+                const pass = document.getElementById('newPassword').value.trim();
+                const confirmPass = document.getElementById('confirmPassword').value.trim();
+
+               
+                if (pass !== confirmPass) {
+                    return alert("Error: Hindi nagtutugma ang Password at Confirm Password!");
+                }
+
+                
+                localStorage.setItem('admin_username', user);
+                localStorage.setItem('admin_password', pass);
+                
+                alert("Account successfully updated! Kailangan mong mag-login muli gamit ang bagong credentials.");
+                
+                sessionStorage.removeItem('isAdminLoggedIn');
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+</body>
+</html>

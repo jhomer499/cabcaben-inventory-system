@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Details - Cabcaben ES</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a> | 
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="details-container">
+        <section class="viewer-column">
+            <div class="visual-card">
+                <div class="viewer-header">
+                    <span class="equipment-tag" id="viewAssetId">EQ-XXX</span>
+                    <h2 id="viewAssetName">Loading Asset...</h2>
+                </div>
+                <div class="canvas-viewport">
+                    <div class="threejs-mockup-graphic"><div class="center-crosshair"></div></div>
+                    <span class="interactive-hint">🖱️ Click and drag to rotate 3D object</span>
+                </div>
+                <div class="media-toolbar">
+                    <button class="toolbar-btn text-link" onclick="alert('Playing educational setup video guide...')">📹 View Tutorial Video</button>
+                </div>
+            </div>
+        </section>
+        <section class="info-column">
+            <div class="metadata-card">
+                <h3 class="panel-heading">Component Breakdown</h3>
+                <p class="panel-subtext">Select an individual sub-part below to inspect technical definitions.</p>
+                <div class="component-list">
+                    <div class="component-item active" onclick="document.querySelectorAll('.component-item').forEach(i=>i.classList.remove('active')); this.classList.add('active');">
+                        <h4>Eyepiece (Ocular Lens)</h4>
+                        <p class="component-desc">The lens at top that you look through. Magnifies object by 10x structural magnification scale.</p>
+                    </div>
+                    <div class="component-item" onclick="document.querySelectorAll('.component-item').forEach(i=>i.classList.remove('active')); this.classList.add('active');">
+                        <h4>Mechanical Stage</h4>
+                        <p class="component-desc">The flat platform structural location where specimen slides are fixed securely for testing.</p>
+                    </div>
+                </div>
+                <div class="admin-quick-actions"><button class="btn btn-action-secondary" onclick="window.location.href='index.html'">← Back to Kiosk</button></div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="school-footer"><p>&copy; 2026 Cabcaben Elementary School</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+        
+            const isAdmin = sessionStorage.getItem('isAdminLoggedIn');
+            const navLinks = document.getElementById('navLinks');
+
+
+            if (isAdmin === 'true') {
+                navLinks.innerHTML = `
+                    <a href="index.html">Home</a> | 
+                    <a href="inventory.html">Equipment Inventory</a> | 
+                    <a href="students.html">Student Accounts</a> | 
+                    <a href="teachers.html">Teacher Accounts</a> | 
+                    <a href="logs.html">Logs</a> | 
+                    <a href="settings.html">Settings</a> | 
+                    <a href="index.html" onclick="sessionStorage.removeItem('isAdminLoggedIn')">Logout</a>
+                `;
+            }
+            
+           
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetId = urlParams.get('id') || 'EQ-001'; 
+
+            const inventory = JSON.parse(localStorage.getItem('cabcaben_inventory')) || [];
+            const foundItem = inventory.find(item => item.id.toUpperCase() === targetId.toUpperCase());
+
+            if (foundItem) {
+                document.getElementById('viewAssetId').innerText = foundItem.id;
+                document.getElementById('viewAssetName').innerText = `${foundItem.name} View Model`;
+            } else {
+                document.getElementById('viewAssetName').innerText = "Equipment Record Not Found";
+            }
+
+           
+            let idleTime = 0;
+            const idleLimit = 60; 
+
+            const idleInterval = setInterval(timerIncrement, 1000);
+
+            function timerIncrement() {
+                idleTime++;
+                if (idleTime >= idleLimit) {
+                    clearInterval(idleInterval); 
+                    window.location.href = 'index.html'; 
+                }
+            }
+
+            const resetTimer = () => {
+                idleTime = 0;
+            };
+
+            window.onload = resetTimer;
+            document.onmousemove = resetTimer;
+            document.onkeydown = resetTimer;
+            document.onmousedown = resetTimer;
+            document.onclick = resetTimer;
+            document.ontouchstart = resetTimer; 
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Cabcaben ES Inventory System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html" class="active">Home</a> | 
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="kiosk-container">
+        <section class="welcome-panel">
+            <h2 class="welcome-title">Laboratory Equipment Inventory System</h2>
+            <p class="welcome-text">Welcome to Cabcaben Elementary School's science lab hub. Please use the terminal camera scanner to read an equipment tracking badge, student ID, or teacher ID code card.</p>
+            <div class="instruction-steps"><div class="step-badge">1</div><p>Grant camera access permissions if prompted by your browser.</p></div>
+            <div class="instruction-steps"><div class="step-badge">2</div><p>Hold your ID card or printed equipment QR tag up cleanly to the camera view.</p></div>
+            
+            <div id="activeSessionBadge" style="margin-top: 20px; display: none; padding: 10px; background: #e8f5e9; border-left: 4px solid #2e7d32; border-radius: 4px;">
+                <p style="margin: 0; color: #2e7d32; font-weight: bold;">Active Student Session: <span id="sessionStudentName">None</span></p>
+            </div>
+
+            <div id="teacherBorrowBadge" style="margin-top: 20px; display: none; padding: 15px; border-radius: 4px;">
+                <p style="margin: 0 0 5px 0; font-weight: bold; font-size: 1.1rem;">👤 Teacher Session: <span id="borrowTeacherName">None</span></p>
+                <p style="margin: 0; color: #555; font-size: 0.9rem;">Scan the equipment QR tag now! Time remaining: <span id="borrowCountdown" style="font-weight: bold; font-size: 1.2rem;">10</span>s</p>
+            </div>
+        </section>
+        
+        <section class="scanner-panel">
+            <div class="scanner-box">
+                <div id="reader" style="width: 100%; max-width: 400px; background: #1a1a1a; border-radius: 12px; overflow: hidden; border: none; color: #fff;">
+                    <div class="scanner-viewfinder"><div class="laser-line"></div></div>
+                </div>
+                <p class="scanner-status-label" id="scannerStatus">Initializing system camera streams...</p>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="school-footer"><p>&copy; 2026 Cabcaben Elementary School</p></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            const isAdmin = sessionStorage.getItem('isAdminLoggedIn');
+            const navLinks = document.getElementById('navLinks');
+
+            if (isAdmin === 'true') {
+                navLinks.innerHTML = `
+                    <a href="index.html" class="active">Home</a> | 
+                    <a href="inventory.html">Equipment Inventory</a> | 
+                    <a href="students.html">Student Accounts</a> | 
+                    <a href="teachers.html">Teacher Accounts</a> | 
+                    <a href="logs.html">Logs</a> | 
+                    <a href="settings.html">Settings</a> | 
+                    <a href="index.html" onclick="sessionStorage.removeItem('isAdminLoggedIn')">Logout</a>
+                `;
+            }
+
+            const statusLabel = document.getElementById('scannerStatus');
+            const studentBadge = document.getElementById('activeSessionBadge');
+            const studentNameText = document.getElementById('sessionStudentName');
+            
+            const teacherBadge = document.getElementById('teacherBorrowBadge');
+            const teacherNameText = document.getElementById('borrowTeacherName');
+            const countdownText = document.getElementById('borrowCountdown');
+
+            let activeTeacherSession = null; 
+            let borrowTimer = null;
+            let secondsLeft = 10;
+
+            const currentStudent = sessionStorage.getItem('activeKioskStudent');
+            if (currentStudent && !activeTeacherSession) {
+                studentNameText.innerText = currentStudent;
+                studentBadge.style.display = "block";
+            }
+
+           
+            function startTeacherWindow(teacherObj) {
+                clearInterval(borrowTimer); 
+                
+                activeTeacherSession = teacherObj;
+                secondsLeft = 10;
+                
+                studentBadge.style.display = "none";
+                teacherNameText.innerText = teacherObj.name;
+                countdownText.innerText = secondsLeft;
+                
+                
+                teacherBadge.style.background = "#fff3e0";
+                teacherBadge.style.borderLeft = "4px solid #f57c00";
+                countdownText.style.color = "#d84315";
+
+                teacherBadge.style.display = "block";
+                statusLabel.innerText = `Hi ${teacherObj.name}, please flash the equipment QR tag now to Borrow or Return!`;
+                statusLabel.style.color = "#e65100";
+
+                borrowTimer = setInterval(() => {
+                    secondsLeft--;
+                    countdownText.innerText = secondsLeft;
+
+                    if (secondsLeft <= 0) {
+                        clearInterval(borrowTimer);
+                        resetTeacherMode("Timeout: No equipment scanned.");
+                    }
+                }, 1000);
+            }
+
+            function resetTeacherMode(message) {
+                activeTeacherSession = null;
+                teacherBadge.style.display = "none";
+                statusLabel.innerText = message || "System ready for next scan.";
+                statusLabel.style.color = "#555";
+                
+                if (sessionStorage.getItem('activeKioskStudent')) {
+                    studentBadge.style.display = "block";
+                }
+            }
+
+            
+            function onScanSuccess(decodedText, decodedResult) {
+                const rawData = decodedText.trim();
+                
+                // --- ROUTE 1: TIGNAN KUNG TEACHER ID ANG NA-SCAN ---
+                const teachers = JSON.parse(localStorage.getItem('cabcaben_teachers')) || [];
+                const matchedTeacher = teachers.find(t => t.id.toUpperCase() === rawData.toUpperCase());
+
+                if (matchedTeacher) {
+                    startTeacherWindow(matchedTeacher);
+                    return;
+                }
+
+                if (/^\d{4}-\d+$/.test(rawData)) {
+                    if (activeTeacherSession) return; 
+
+                    const students = JSON.parse(localStorage.getItem('cabcaben_students')) || [];
+                    const matchedStudent = students.find(s => s.id === rawData);
+
+                    if (matchedStudent) {
+                        sessionStorage.setItem('activeKioskStudent', matchedStudent.name);
+                        sessionStorage.setItem('activeKioskStudentId', matchedStudent.id);
+                        
+                        statusLabel.innerText = `Welcome, ${matchedStudent.name}! Ready to scan lab items.`;
+                        statusLabel.style.color = "#2e7d32";
+                        studentNameText.innerText = matchedStudent.name;
+                        studentBadge.style.display = "block";
+                    } else {
+                        statusLabel.innerText = "Student record not found in system storage.";
+                        statusLabel.style.color = "#c62828";
+                    }
+                    return; 
+                }
+
+    
+                if (activeTeacherSession) {
+                    clearInterval(borrowTimer); 
+
+                    let inventory = JSON.parse(localStorage.getItem('cabcaben_inventory')) || [];
+                    let scannedId = rawData;
+                    if (rawData.includes('id=')) {
+                        const params = new URLSearchParams(rawData.split('?')[1]);
+                        scannedId = params.get('id');
+                    }
+
+                    const itemIndex = inventory.findIndex(item => item.id.toUpperCase() === scannedId.toUpperCase());
+
+                    if (itemIndex !== -1) {
+                        let currentItem = inventory[itemIndex];
+                        const systemLogs = JSON.parse(localStorage.getItem('cabcaben_logs')) || [];
+                        let actionTaken = "";
+                        let finalStatus = "";
+
+                        
+                        if (!currentItem.status || currentItem.status === "Available") {
+                            actionTaken = "Borrowed Equipment";
+                            finalStatus = "Borrowed";
+                        } else {
+                            actionTaken = "Returned Equipment";
+                            finalStatus = "Available";
+                        }
+
+                        inventory[itemIndex].status = finalStatus;
+                        localStorage.setItem('cabcaben_inventory', JSON.stringify(inventory));
+
+                      
+                        const newLog = {
+                            logId: "#" + (1001 + systemLogs.length),
+                            date: new Date().toLocaleString(),
+                            user: activeTeacherSession.name,
+                            role: "Teacher",
+                            action: actionTaken,
+                            item: `${currentItem.name} (${currentItem.id})`,
+                            status: "Success"
+                        };
+                        systemLogs.unshift(newLog); 
+                        localStorage.setItem('cabcaben_logs', JSON.stringify(systemLogs));
+
+                        alert(`TRANSACTION SUCCESS!\nTeacher: ${activeTeacherSession.name}\nAction: ${actionTaken}\nItem: ${currentItem.name}`);
+                        resetTeacherMode(`Success! ${currentItem.name} state updated to ${finalStatus}.`);
+                    } else {
+                        alert("Error: Equipment not recognized in school inventory database.");
+                        resetTeacherMode("Transaction failed: Invalid Equipment.");
+                    }
+                    return;
+                }
+
+         
+                statusLabel.innerText = "Equipment identified! Redirecting...";
+                statusLabel.style.color = "#2e7d32";
+                
+                html5QrcodeScanner.clear().then(() => {
+                    if (rawData.includes('description-page.html') || rawData.includes('id=')) {
+                        window.location.href = rawData;
+                    } else {
+                        window.location.href = `description-page.html?id=${encodeURIComponent(rawData)}`;
+                    }
+                }).catch(error => {
+                    window.location.href = rawData.includes('id=') ? rawData : `description-page.html?id=${encodeURIComponent(rawData)}`;
+                });
+            }
+
+            function onScanFailure(error) {}
+
+            const html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false
+            );
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+            statusLabel.innerText = "System ready. Flash an ID card or Equipment QR tag.";
+        });
+    </script>
+</body>
+</html>

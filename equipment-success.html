@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Added Successfully</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+    <header class="school-header">
+        <div class="header-container">
+            <div class="logo-title-group">
+                <img src="logo.png" alt="Cabcaben ES Logo" class="school-logo">
+                <h1>CABCABEN ELEMENTARY SCHOOL</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Home</a> | 
+                <a href="inventory.html" class="active">Equipment Inventory</a> | 
+                <a href="logs.html">Logs</a> | 
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="login-wrapper">
+        <div class="login-card success-card">
+            <h2>EQUIPMENT SUCCESSFULLY ADDED!</h2>
+            
+            <div class="qr-output-box printable-qr-card" style="height: auto; min-height: 220px; padding: 20px; display: flex; flex-direction: column; align-items: center;">
+                <div id="qrcode"></div>
+                <span class="qr-label-id" id="successIdLabel" style="margin-top: 15px; font-size: 1.2rem; letter-spacing: 2px; font-weight: bold; color: #000;">EQ-XXXX</span>
+            </div>
+
+            <p class="qr-instruction">The system database registration is complete. Scan this code with a phone or the kiosk terminal to view asset details instantly.</p>
+            
+            <button onclick="window.print()" class="btn btn-register">Print Tag Label</button>
+            <a href="inventory.html" class="btn btn-login">Return to Inventory</a>
+        </div>
+    </main>
+
+    <footer class="school-footer">
+        <p>&copy; 2026 Cabcaben Elementary School</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+           
+            const inv = JSON.parse(localStorage.getItem('cabcaben_inventory')) || [];
+            
+            if (inv.length > 0) {
+                
+                const latestItem = inv[inv.length - 1];
+                
+                
+                document.getElementById('successIdLabel').innerText = latestItem.id;
+              
+                const scanUrl = `description-page.html?id=${latestItem.id}`;
+                
+                new QRCode(document.getElementById("qrcode"), {
+                    text: scanUrl,
+                    width: 160,
+                    height: 160,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }
+        });
+    </script>
+</body>
+</html>
